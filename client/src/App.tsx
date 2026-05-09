@@ -1,16 +1,8 @@
-import { useState } from 'react'
-
-import './App.css'
-
 function App() {
-  const [count, setCount] = useState(0)
-
-  const unused = 123
-
   return (
-    <>
-      <h1>React + Rails</h1>
-    </>
+    <div className="flex min-h-screen items-center justify-center bg-zinc-900 text-white">
+      <h1 className="text-4xl font-bold">React + Rails</h1>
+    </div>
   )
 }
 
