@@ -1,0 +1,9 @@
+{
+  "name": "friend-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix client run dev",
+    "install:client": "npm --prefix client install"
+  }
+}
