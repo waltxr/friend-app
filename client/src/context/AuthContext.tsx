@@ -13,6 +13,7 @@ interface AuthContextType {
     passwordConfirmation: string
   ) => Promise<void>
   signUpErrors: string[]
+  isLoading: boolean
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -21,11 +22,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null)
   const [loginError, setLoginError] = useState<string | null>(null)
   const [signUpErrors, setSignUpErrors] = useState<string[]>([])
+  const [isLoading, setIsLoading] = useState<boolean>(false)
 
   const clearLoginError = () => setLoginError(null)
   const clearSignUpErrors = () => setSignUpErrors([])
 
   const fetchCurrentUser = async () => {
+    setIsLoading(true)
     try {
       const response = await apiFetch('/api/v1/me', {
         credentials: 'include'
@@ -38,11 +41,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     } catch (error) {
       setUser(null)
+    } finally {
+      setIsLoading(false)
     }
   }
 
   const login = async (email: string, password: string) => {
     clearLoginError()
+    setIsLoading(true)
+    // Fake load time
+    await new Promise((resolve) => setTimeout(resolve, 1500))
     try {
       const response = await apiFetch('/users/sign_in', {
         method: 'POST',
@@ -61,10 +69,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     } catch (error) {
       console.error('Login failed', error)
+    } finally {
+      setIsLoading(false)
     }
   }
 
   const logout = async () => {
+    setIsLoading(true)
     try {
       const response = await apiFetch('/users/sign_out', {
         method: 'DELETE'
@@ -74,6 +85,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     } catch (error) {
       console.error('Logout failed', error)
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -83,23 +96,30 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     passwordConfirmation: string
   ) => {
     clearSignUpErrors()
-    const response = await apiFetch('/users', {
-      method: 'POST',
-      body: JSON.stringify({
-        user: {
-          email: email,
-          password: password,
-          password_confirmation: passwordConfirmation
-        }
+    setIsLoading(true)
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    try {
+      const response = await apiFetch('/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          user: {
+            email,
+            password,
+            password_confirmation: passwordConfirmation
+          }
+        })
       })
-    })
 
-    if (response.ok) {
-      await fetchCurrentUser()
-    } else {
-      const data = await response.json()
-      console.log('signupFailed', data)
-      setSignUpErrors(data.status.message)
+      if (response.ok) {
+        await fetchCurrentUser()
+      } else {
+        const data = await response.json()
+        setSignUpErrors(data.status.message)
+      }
+    } catch {
+      setSignUpErrors(['Something went wrong. Please try again.'])
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -109,7 +129,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, login, logout, loginError, signUp, signUpErrors }}
+      value={{
+        user,
+        login,
+        logout,
+        loginError,
+        signUp,
+        signUpErrors,
+        isLoading
+      }}
     >
       {children}
     </AuthContext.Provider>

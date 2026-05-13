@@ -2,10 +2,12 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 
+import { Spinner } from '../common/Spinner'
+
 export const LoginForm = () => {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const { login, loginError } = useAuth()
+  const { login, loginError, isLoading } = useAuth()
 
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const emailValue = e.target.value
@@ -73,10 +75,18 @@ export const LoginForm = () => {
 
         <div className="space-y-3">
           <button
+            disabled={isLoading}
             type="submit"
-            className="flex w-full justify-center rounded-md bg-indigo-500 px-4 py-2 font-semibold text-white transition hover:bg-indigo-400"
+            className="flex w-full justify-center rounded-md bg-indigo-500 px-4 py-2 font-semibold text-white transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-indigo-500"
           >
-            Log in
+            {isLoading ? (
+              <div className="flex items-center gap-2">
+                <Spinner size={16} />
+                <span>Logging in...</span>
+              </div>
+            ) : (
+              'Log in'
+            )}
           </button>
 
           <p className="min-h-[20px] text-sm text-red-400">{loginError}</p>
