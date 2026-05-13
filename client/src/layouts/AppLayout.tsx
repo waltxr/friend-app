@@ -1,7 +1,20 @@
-import { type PropsWithChildren } from 'react'
+import { AppHeader } from './AppHeader'
+import { AppNavSidebar } from './AppNavSidebar'
 
-export const AppLayout = ({ children }: PropsWithChildren) => {
-  return <div className="min-h-screen bg-zinc-900 text-white">{children}</div>
+type Props = {
+  children: React.ReactNode
 }
 
-export default AppLayout
+export const AppLayout = ({ children }: Props) => {
+  return (
+    <div className="flex min-h-screen bg-zinc-900 text-white">
+      <AppNavSidebar />
+
+      <div className="flex flex-1 flex-col">
+        <AppHeader />
+
+        <main className="flex-1 p-6">{children}</main>
+      </div>
+    </div>
+  )
+}
