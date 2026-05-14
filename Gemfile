@@ -52,3 +52,5 @@ end
 gem "devise", "~> 5.0"
 
 gem "pry", "~> 0.15.0"
+
+gem "annotaterb"

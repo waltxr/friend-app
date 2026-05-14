@@ -14,6 +14,7 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
+      resources "posts"
       get "health", to: "health#index"
       get "me", to: "current_user#index"
       get "csrf-token", to: "csrf#index"
